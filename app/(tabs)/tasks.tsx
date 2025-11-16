@@ -118,7 +118,7 @@ export default function TasksScreen() {
   
        setTasks(prevTasks =>
         prevTasks.map(t =>
-            t.id === task.id ? { ...t, completed: task.completed } : t 
+            t.id === task.id ? { ...t, completed: !t.completed } : t
         )
     );
     }

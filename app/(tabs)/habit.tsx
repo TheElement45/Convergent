@@ -18,19 +18,10 @@ import { collection, addDoc, serverTimestamp, Timestamp } from 'firebase/firesto
 import { firestoreDB } from '../../firebaseConfig';
 import { useAuth } from '../_layout';
 
-
-let numofDays = 0;
-
 export type HabitFrequencyConfig =
   | { type: "daily" }
   | { type: "every_x_days"; days: number }
   | { type: "weekly" };
-
-const frequencyOptions: { label: string; value: HabitFrequencyConfig }[] = [
-  { label: "Daily", value: { type: "daily" } },
-  { label: "Every X Days", value: { type: "every_x_days", days: numofDays } },
-  { label: "Weekly", value: { type: "weekly" } },
-];
 
 type NewHabitData = {
   userId: string;
@@ -47,6 +38,14 @@ export default function AddHabitScreen() {
   const router = useRouter();
   const { user: authUser } = useAuth();
   const [habitName, setHabitName] = useState('');
+  const [numofDays, setNumofDays] = useState(1);
+
+  const frequencyOptions: { label: string; value: HabitFrequencyConfig }[] = [
+    { label: "Daily", value: { type: "daily" } },
+    { label: "Every X Days", value: { type: "every_x_days", days: numofDays } },
+    { label: "Weekly", value: { type: "weekly" } },
+  ];
+
   const [selectedFrequency, setSelectedFrequency] = useState<HabitFrequencyConfig>(frequencyOptions[0].value);
   const [selectedFrequencyLabel, setSelectedFrequencyLabel] = useState<string>(frequencyOptions[0].label);
   const [isFrequencyModalVisible, setIsFrequencyModalVisible] = useState(false);
@@ -155,9 +154,9 @@ export default function AddHabitScreen() {
             value={String(numofDays)}
             onChangeText={(text) => {
               const num = parseInt(text, 10);
-              numofDays = isNaN(num) ? 1 : num;
+              setNumofDays(isNaN(num) ? 1 : num);
               if (selectedFrequency.type === "every_x_days") {
-                setSelectedFrequency({ type: "every_x_days", days: numofDays });
+                setSelectedFrequency({ type: "every_x_days", days: isNaN(num) ? 1 : num });
               }
             }}
             keyboardType="numeric"
